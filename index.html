@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Кто геймить?</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--tg-theme-bg-color, #18222d);
+            color: var(--tg-theme-text-color, #ffffff);
+            margin: 0; padding: 20px; text-align: center;
+        }
+        h1 { font-size: 24px; margin-bottom: 20px; color: var(--tg-theme-hint-color, #b1c3d4); }
+        .btn {
+            background-color: #2481cc; border: none; color: white;
+            padding: 15px 30px; font-size: 18px; font-weight: bold;
+            border-radius: 12px; cursor: pointer; width: 100%; max-width: 300px;
+            transition: transform 0.1s;
+        }
+        .btn:active { transform: scale(0.97); }
+        .btn.out { background-color: #e53935; }
+        .list-container {
+            margin-top: 30px; text-align: left; max-width: 300px; margin-left: auto; margin-right: auto;
+        }
+        h2 { font-size: 18px; border-bottom: 1px solid #2f3e4e; padding-bottom: 5px; }
+        ul { list-style: none; padding: 0; }
+        li { padding: 10px; background: #202b36; margin-bottom: 8px; border-radius: 8px; display: flex; justify-content: space-between; }
+        .status-tag { font-weight: bold; }
+        .status-tag.in { color: #4caf50; }
+        .status-tag.out { color: #f44336; }
+    </style>
+</head>
+<body>
+
+    <h1>🎮 КТО СЕГОДНЯ КАТАЕТ?</h1>
+    <button id="mainBtn" class="btn" onclick="toggleStatus()">Я В ДЕЛЕ</button>
+
+    <div class="list-container">
+        <h2>В лобби сейчас:</h2>
+        <ul id="playersList"></ul>
+    </div>
+
+    <script>
+        // Инициализация Telegram WebApp
+        const tg = window.Telegram.WebApp;
+        tg.expand(); // Раскрываем на весь экран
+
+        // Данные твоего проекта Supabase
+        const SUPABASE_URL = "https://dyrozzirttfyxmxhstjq.supabase.co";
+        // ВНИМАНИЕ: Замени строку ниже на ТВОЙ полный ключ из окна Publishable key, если скопировал не весь!
+        const SUPABASE_KEY = "sb_publishable_Mb9Rve4EzqJjuLXwiu6KBw_XNSZfKLR"; 
+        
+        const supabase = @supabase/supabase-js.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        // Получаем данные юзера из Тг. Если открыто в обычном браузере — ставим тест
+        const user = tg.initDataUnsafe?.user || { id: "test_id", username: "ЛокальныйПацан" };
+        const userId = String(user.id);
+        const username = user.username || `user_${userId}`;
+        
+        let myStatus = false;
+
+        // За
